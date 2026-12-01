@@ -1,5 +1,5 @@
 
-name: Gokul Hub APK and ZIP Builder
+name: Gokul Hub Premium - APK Build
 
 on:
   workflow_dispatch:
@@ -11,25 +11,18 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build Android APK and Source ZIP
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Create Source ZIP
-        run: |
-          zip -r GokulHub-Source.zip . \
-            -x ".git/*" \
-               ".github/*" \
-               "GokulHub-Source.zip"
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -37,57 +30,45 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Prepare Capacitor
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Install Capacitor Android
         run: |
-          npm init -y
-          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/assets@3
+          npm install @capacitor/core @capacitor/cli @capacitor/android
 
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.pvgr.gokulhub",
-            "appName": "Gokul Hub",
-            "webDir": "www"
-          }
-          EOF
-
-          mkdir www
-          rsync -a \
-            --exclude='/.git/' \
-            --exclude='/.github/' \
-            --exclude='/node_modules/' \
-            --exclude='/android/' \
-            --exclude='/www/' \
-            --exclude='/GokulHub-Source.zip' \
-            ./ www/
-
-      - name: Create Android Project
-        run: npx cap add android
-
-      - name: Generate App Icon
+      - name: Prepare Android Project
         run: |
-          mkdir -p assets
-          cp app-icon-512.png assets/icon.png
-          npx capacitor-assets generate --android
+          npx cap add android || true
+          npx cap sync android
 
-      - name: Sync Android App
-        run: npx cap sync android
-
-      - name: Build APK
+      - name: Build Android APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: GokulHub-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30
+      - name: Verify APK
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
 
-      - name: Upload Source ZIP
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK not found"
+            exit 1
+          fi
+
+          if [ ! -s "$APK" ]; then
+            echo "ERROR: APK is empty"
+            exit 1
+          fi
+
+          echo "APK successfully generated"
+          ls -lh "$APK"
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GokulHub-Source
-          path: GokulHub-Source.zip
+          name: Gokul-Hub-Premium-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 30
