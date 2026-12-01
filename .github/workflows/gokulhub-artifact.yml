@@ -1,0 +1,120 @@
+name: Gokul Hub APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Create Source ZIP
+        run: |
+          zip -r GokulHub-Source.zip . \
+            -x ".git/*" \
+               ".github/*" \
+               "GokulHub-Source.zip"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Prepare Capacitor
+        run: |
+          npm init -y
+
+          npm install @capacitor/core@7 \
+            @capacitor/android@7 \
+            @capacitor/cli@7 \
+            @capacitor/app@7 \
+            @capacitor/filesystem@7 \
+            @capacitor/share@7 \
+            @capacitor/assets@3
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.pvgr.gokulhub",
+            "appName": "Gokul Hub",
+            "webDir": "www"
+          }
+          EOF
+
+          mkdir -p www
+
+          rsync -a \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/node_modules/' \
+            --exclude='/android/' \
+            --exclude='/www/' \
+            --exclude='/GokulHub-Source.zip' \
+            --exclude='/package.json' \
+            --exclude='/package-lock.json' \
+            --exclude='/capacitor.config.json' \
+            --exclude='/assets/' \
+            --exclude='*.md' \
+            --exclude='README.txt' \
+            ./ www/
+
+      - name: Create Android Project
+        run: npx cap add android
+
+      - name: Generate App Icon
+        run: |
+          mkdir -p assets
+          cp app-icon-512.png assets/icon.png
+          npx capacitor-assets generate --android
+
+      - name: Sync Android App
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Verify APK
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+
+          test -s "$APK"
+
+          unzip -l "$APK" | grep -q AndroidManifest.xml
+          unzip -l "$APK" | grep -q classes.dex
+          unzip -l "$APK" | grep -q assets/public/index.html
+
+          ls -lh "$APK"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GokulHub-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload Source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: GokulHub-Source
+          path: GokulHub-Source.zip
+          retention-days: 30
+          if-no-files-found: error
