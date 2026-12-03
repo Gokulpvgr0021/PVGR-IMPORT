@@ -1,0 +1,43 @@
+/* Work Hours Graph — mirrors Smart Center (ghu-*) card/gold styling. Additive only. */
+.wg-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 14px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.12);color:inherit;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}
+.wg-open:active,.wg-open:hover{background:rgba(212,175,55,.22)}
+.wg-modal{position:fixed;inset:0;background:#000d;z-index:999998;display:none;align-items:center;justify-content:center;padding:2vw;overscroll-behavior:contain}
+.wg-modal.show{display:flex}
+.wg-shell{width:100%;max-width:760px;height:96%;background:#171717;color:#fff;border:1px solid rgba(212,175,55,.25);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;animation:wgIn .28s ease}
+@keyframes wgIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.wg-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(212,175,55,.2)}
+.wg-head div{flex:1;min-width:0}.wg-head small{color:#d4af37;letter-spacing:2px;font-size:10px}
+.wg-head h2{margin:2px 0 0;font-size:clamp(18px,4.5vw,24px)}
+.wg-btn{border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.12);color:inherit;border-radius:12px;padding:9px 13px;white-space:nowrap;cursor:pointer;font-size:14px}
+.wg-btn.on{background:#d4af37;color:#111;font-weight:800}
+.wg-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 14px 20px;-webkit-overflow-scrolling:touch}
+.wg-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.wg-row.sp{justify-content:space-between}
+.wg-year{font-weight:800;min-width:56px;text-align:center}
+.wg-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wg-chips::-webkit-scrollbar{display:none}
+.wg-chips .wg-btn{flex:0 0 auto;min-width:50px;min-height:40px;padding:8px 12px}
+.wg-chips .wg-btn.has::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#d4af37;margin-left:5px;vertical-align:middle}
+.wg-chips .wg-btn.on.has::after{background:#111}
+.wg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.wg-grid article,.wg-card{border:1px solid rgba(212,175,55,.2);background:rgba(30,30,30,.55);border-radius:16px;padding:14px;margin:10px 0;min-width:0}
+.wg-grid article{margin:0}.wg-grid small{display:block;opacity:.7;font-size:11px}
+.wg-grid strong{display:block;margin-top:6px;font-size:clamp(17px,4.6vw,22px);overflow-wrap:anywhere}
+.wg-grid em{display:block;font-style:normal;opacity:.6;font-size:11px;margin-top:2px}
+.wg-card h3{margin:0 0 10px;font-size:16px}
+.wg-chart{width:100%;height:auto;display:block;touch-action:manipulation}
+.wg-bar{cursor:pointer;transform-box:fill-box;transform-origin:bottom;animation:wgGrow .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wgGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.wg-col.sel .wg-bar{filter:brightness(1.25)}
+.wg-col.sel .wg-hit{fill:rgba(212,175,55,.12)}
+.wg-hit{fill:transparent;cursor:pointer}
+.wg-axis{fill:#fff;opacity:.6;font-size:10px}
+.wg-grid-line{stroke:#7774;stroke-width:1}
+.wg-read{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.25);font-size:14px;min-height:20px}
+.wg-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;opacity:.85;margin-top:8px}
+.wg-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.wg-reg{background:linear-gradient(#d4af37,#9a7420)}.wg-ot{background:linear-gradient(#ff9f43,#c4561a)}
+.wg-empty{text-align:center;opacity:.75;padding:34px 10px}.wg-empty b{display:block;font-size:34px;margin-bottom:6px}
+.wg-top{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #8883;padding:8px 0;font-size:14px}
+@media(max-width:600px){.wg-modal{padding:0}.wg-shell{height:100%;border-radius:0;max-width:none}.wg-body{padding:10px 10px 24px}}
+.wg-still .wg-bar{animation:none}
