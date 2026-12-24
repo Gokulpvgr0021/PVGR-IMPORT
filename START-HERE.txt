@@ -1,0 +1,1 @@
+Deploy this folder to an HTTPS static host, then open index.html. See README.md for Firebase and login setup. Previous app: legacy/index.html.
